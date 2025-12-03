@@ -13,11 +13,44 @@
     li { margin: 0.3em 0; }
     a { text-decoration: none; color: #1a0dab; }
     a:hover { text-decoration: underline; }
+
+    /* Timeline styles */
+    .timeline { position: relative; padding-left: 22px; border-left: 3px solid #8B2E2F; }
+    .timeline-item { position: relative; margin: 12px 0 24px; padding-left: 12px; }
+    .timeline-item::before { content: ""; position: absolute; left: -14px; top: 6px; width: 12px; height: 12px; background: #fff; border: 3px solid #8B2E2F; border-radius: 50%; }
+    .timeline-date { font-weight: bold; color: #8B2E2F; }
+    .timeline-event { margin: 4px 0; font-size: 1.05em; }
+    .timeline-provider { display: inline-block; margin-top: 2px; padding: 4px 8px; background: #f6f0f0; border-radius: 12px; font-size: 0.9em; border: 1px solid #d9caca; }
+    .empty-state { padding: 12px; background: #fff7f7; border: 1px solid #e0c4c4; border-radius: 8px; color: #8B2E2F; }
   </style>
 </head>
 <body>
   <h1>In Christ – Interactive Mind Map</h1>
   <p>Click on each theme to expand its subcategories and references:</p>
+
+  <hr>
+
+  <section aria-labelledby="ai-timeline-title">
+    <h2 id="ai-timeline-title">AI Timeline 2025</h2>
+    <p>Explore the milestones of 2025 with search and provider filters. Hover or tap any milestone for details.</p>
+
+    <div class="controls" style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:12px;">
+      <label>
+        <span style="display:block; font-weight:bold;">Search events</span>
+        <input id="timeline-search" type="search" placeholder="Type keywords (e.g., OpenAI, Gemini, MCP)" style="padding:8px; width:260px;">
+      </label>
+      <label>
+        <span style="display:block; font-weight:bold;">Filter by provider</span>
+        <select id="provider-filter" style="padding:8px; min-width:180px;">
+          <option value="all">All providers</option>
+        </select>
+      </label>
+    </div>
+
+    <div id="timeline" class="timeline" aria-live="polite"></div>
+  </section>
+
+  <hr>
   <details>
     <summary>Identity & Position</summary>
     <details style='margin-left:20px;'>
@@ -303,5 +336,132 @@
     </details>
   </details>
 
+  <script>
+  const timelineData = [
+    { date: '9 Jan 2025', event: 'Transformer-Squared: Self-adaptive LLMs paper published', provider: '—' },
+    { date: '20 Jan 2025', event: 'DeepSeek releases R1 open-weight family (MIT license)', provider: 'DeepSeek' },
+    { date: '21 Jan 2025', event: 'Stargate Project announced (OpenAI, SoftBank, Oracle, ARM, Microsoft, NVIDIA)', provider: 'Consortium' },
+    { date: '22 Jan 2025', event: 'DeepSeek releases RL research paper', provider: 'DeepSeek' },
+    { date: '23 Jan 2025', event: 'OpenAI releases Operator (computer-using agent, research preview)', provider: 'OpenAI' },
+    { date: '29 Jan 2025', event: 'International AI Safety Report published', provider: '—' },
+    { date: '31 Jan 2025', event: 'OpenAI releases o3-mini', provider: 'OpenAI' },
+    { date: '2 Feb 2025', event: 'OpenAI introduces Deep Research', provider: 'OpenAI' },
+    { date: '6 Feb 2025', event: 'Paris hosts Artificial Intelligence Action Summit', provider: '—' },
+    { date: '11 Feb 2025', event: 'Hugging Face announces AI Energy Score Ratings', provider: 'Hugging Face' },
+    { date: '24 Feb 2025', event: 'Anthropic releases Claude 3.7 Sonnet + Claude Code', provider: 'Anthropic' },
+    { date: '26 Feb 2025', event: 'Amazon introduces Alexa+', provider: 'Amazon' },
+    { date: '27 Feb 2025', event: 'OpenAI introduces GPT-4.5', provider: 'OpenAI' },
+    { date: '12 Mar 2025', event: 'Google introduces Gemma 3', provider: 'Google' },
+    { date: '20 Mar 2025', event: 'OpenAI releases next-gen audio models (API)', provider: 'OpenAI' },
+    { date: '25 Mar 2025', event: 'OpenAI releases 4o Image Generation', provider: 'OpenAI' },
+    { date: '25 Mar 2025', event: 'Google DeepMind releases Gemini 2.5', provider: 'Google DeepMind' },
+    { date: '26 Mar 2025', event: 'OpenAI adopts Model Context Protocol (MCP)', provider: 'OpenAI' },
+    { date: '30 Mar 2025', event: 'Measuring AI Long-Task Ability paper published', provider: '—' },
+    { date: '3 Apr 2025', event: 'Midjourney v7 launches', provider: 'Midjourney' },
+    { date: '5 Apr 2025', event: 'Meta releases Llama 4', provider: 'Meta' },
+    { date: '10 Apr 2025', event: 'Google DeepMind supports MCP', provider: 'Google DeepMind' },
+    { date: '28 Apr 2025', event: 'OpenAI introduces ChatGPT Shopping', provider: 'OpenAI' },
+    { date: '30 Apr 2025', event: 'Amazon releases Nova 1.0 Premier', provider: 'Amazon' },
+    { date: '30 Apr 2025', event: 'OpenAI retires GPT-4', provider: 'OpenAI' },
+    { date: '7 May 2025', event: 'Dr. Jim Fan introduces the Physical Turing Test', provider: '—' },
+    { date: '20 May 2025', event: 'Google DeepMind introduces Veo 3', provider: 'Google DeepMind' },
+    { date: '21 May 2025', event: 'OpenAI purchases Jony Ive’s “io” design firm for $6.5B', provider: 'OpenAI' },
+    { date: '22 May 2025', event: 'Anthropic introduces Claude 4 (Opus + Sonnet)', provider: 'Anthropic' },
+    { date: '4 Jun 2025', event: 'Mistral introduces Mistral Code', provider: 'Mistral' },
+    { date: '10 Jun 2025', event: 'Mistral releases Magistral reasoning models', provider: 'Mistral' },
+    { date: '18 Jun 2025', event: 'Midjourney introduces V1 video model', provider: 'Midjourney' },
+    { date: '17 Jun 2025', event: 'Gemini 2.5 Pro + Flash GA', provider: 'Google' },
+    { date: '9 Jul 2025', event: 'Perplexity launches Comet browser', provider: 'Perplexity' },
+    { date: '17 Jul 2025', event: 'OpenAI introduces ChatGPT Agent', provider: 'OpenAI' },
+    { date: '5 Aug 2025', event: 'Google DeepMind announces Genie 3', provider: 'Google DeepMind' },
+    { date: '5 Aug 2025', event: 'OpenAI introduces gpt-oss open-weight reasoning models', provider: 'OpenAI' },
+    { date: '7 Aug 2025', event: 'OpenAI introduces GPT-5', provider: 'OpenAI' },
+    { date: '25 Aug 2025', event: 'Anthropic pilots Claude for Chrome', provider: 'Anthropic' },
+    { date: '4 Sep 2025', event: 'OpenAI announces the OpenAI Jobs Platform', provider: 'OpenAI' },
+    { date: '25 Sep 2025', event: 'OpenAI introduces ChatGPT Pulse', provider: 'OpenAI' },
+    { date: '29 Sep 2025', event: 'OpenAI announces ChatGPT Instant Checkout', provider: 'OpenAI' },
+    { date: '29 Sep 2025', event: 'Anthropic introduces Claude Sonnet 4.5', provider: 'Anthropic' },
+    { date: '30 Sep 2025', event: 'OpenAI launches Sora 2 and social app', provider: 'OpenAI' },
+    { date: '6 Oct 2025', event: 'OpenAI DevDay #3 — ChatGPT Apps, AgentKit, Agent Builder', provider: 'OpenAI' },
+    { date: '15 Oct 2025', event: 'Anthropic introduces Claude Haiku 4.5', provider: 'Anthropic' },
+    { date: '16 Oct 2025', event: 'Anthropic introduces Agent Skills', provider: 'Anthropic' },
+    { date: '21 Oct 2025', event: 'OpenAI introduces ChatGPT Atlas browser', provider: 'OpenAI' },
+    { date: '28 Oct 2025', event: 'Adobe releases Firefly Image Model 5', provider: 'Adobe' },
+    { date: '18 Nov 2025', event: 'Google launches Gemini 3 Pro', provider: 'Google' },
+    { date: '24 Nov 2025', event: 'Anthropic releases Claude Opus 4.5', provider: 'Anthropic' },
+    { date: '24 Nov 2025', event: 'GitHub Copilot updates with GPT-5.1, Claude 4.5, Gemini 3 Pro', provider: '—' }
+  ];
+
+  const timelineEl = document.getElementById('timeline');
+  const searchInput = document.getElementById('timeline-search');
+  const providerSelect = document.getElementById('provider-filter');
+
+  function dateToSortable(dateStr) {
+    const cleaned = dateStr.replace('*', '');
+    return new Date(cleaned);
+  }
+
+  function renderProviders() {
+    const providers = Array.from(new Set(timelineData.map(item => item.provider))).sort();
+    providers.forEach(provider => {
+      const option = document.createElement('option');
+      option.value = provider;
+      option.textContent = provider;
+      providerSelect.appendChild(option);
+    });
+  }
+
+  function renderTimeline() {
+    const query = searchInput.value.toLowerCase().trim();
+    const providerFilter = providerSelect.value;
+
+    const filtered = timelineData
+      .slice()
+      .sort((a, b) => dateToSortable(a.date) - dateToSortable(b.date))
+      .filter(item => {
+        const matchesProvider = providerFilter === 'all' || item.provider === providerFilter;
+        const matchesQuery = !query || `${item.date} ${item.event} ${item.provider}`.toLowerCase().includes(query);
+        return matchesProvider && matchesQuery;
+      });
+
+    timelineEl.innerHTML = '';
+
+    if (!filtered.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = 'No milestones match your filters yet.';
+      timelineEl.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(item => {
+      const wrapper = document.createElement('article');
+      wrapper.className = 'timeline-item';
+      wrapper.setAttribute('tabindex', '0');
+      wrapper.title = `${item.event} — ${item.provider}`;
+
+      const dateEl = document.createElement('div');
+      dateEl.className = 'timeline-date';
+      dateEl.textContent = item.date;
+
+      const eventEl = document.createElement('div');
+      eventEl.className = 'timeline-event';
+      eventEl.textContent = item.event;
+
+      const providerEl = document.createElement('span');
+      providerEl.className = 'timeline-provider';
+      providerEl.textContent = item.provider === '—' ? 'Independent / Research' : item.provider;
+
+      wrapper.append(dateEl, eventEl, providerEl);
+      timelineEl.appendChild(wrapper);
+    });
+  }
+
+  renderProviders();
+  renderTimeline();
+
+  searchInput.addEventListener('input', renderTimeline);
+  providerSelect.addEventListener('change', renderTimeline);
+  </script>
 </body>
 </html>
